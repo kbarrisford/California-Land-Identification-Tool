@@ -1,79 +1,98 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#20352d">
-  <meta name="description" content="Explore California land ownership, management boundaries, and recreational access information.">
-  <title>California Land Identification Tool</title>
-  <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
-  <style>
-    :root{color-scheme:light;--ink:#1d2b25;--muted:#66736c;--pine:#20352d;--sage:#e9eee8;--line:#dce3dc;--paper:#f7f8f5;--gold:#b88a42}
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    header{background:var(--pine);color:#fff;padding:18px max(22px,calc((100vw - 1440px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.01em}.mark{width:38px;height:38px;border:1px solid #789083;border-radius:10px;display:grid;place-items:center;color:#d5e2d8;font-size:20px}
-    .topnote{color:#c6d2ca;font-size:12px}.wrap{max-width:1440px;margin:auto;padding:34px 24px 56px}
-    .intro{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:26px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;color:#718076;font-size:11px;font-weight:700}
-    h1{font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.035em;margin:8px 0 10px}.intro p{max-width:700px;color:var(--muted);margin:0}
-    .status{font-size:12px;border:1px solid #d8dfd7;border-radius:99px;padding:7px 11px;color:#58665e;white-space:nowrap;background:#fff}
-    .searchbar{display:flex;gap:10px;margin:24px 0 16px}.searchbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:13px 15px;background:#fff;font:inherit}.searchbar button{border:0;border-radius:9px;padding:0 20px;background:var(--pine);color:#fff;font:600 14px inherit;cursor:pointer}
-    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:#536158;font-size:12px}
-    .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.8fr);gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.panelhead{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.panelhead strong{font-size:14px}.panelhead span{font-size:11px;color:var(--muted)}
-    #map{height:520px;width:100%;background:#e8ece5}.map-status{position:absolute;z-index:2;left:14px;top:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:11px;color:#58665e;box-shadow:0 2px 8px #20352d12}
-    .map-wrap{position:relative}.maplibregl-ctrl-group{border-radius:9px!important;overflow:hidden}.maplibregl-ctrl-attrib{font-size:10px}
-    .side{padding:18px}.side h2{font-size:16px;margin:0 0 6px}.side>p{font-size:12px;color:var(--muted);margin:0 0 18px}.item{padding:13px 0;border-top:1px solid var(--line)}.item b{display:block;font-size:13px;margin-bottom:3px}.item span{font-size:12px;color:var(--muted)}
-    .notice{margin-top:18px;background:#f7f3e9;border:1px solid #eadfc8;border-radius:10px;padding:13px 14px;font-size:12px;color:#685b43}.notice b{display:block;margin-bottom:4px}
-    footer{max-width:1440px;margin:auto;padding:0 24px 28px;color:#7b867f;font-size:11px}
-    @media(max-width:760px){header{align-items:flex-start;flex-direction:column}.intro{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}#map{height:430px}.searchbar button{padding:0 13px}.wrap{padding:26px 16px 40px}}
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#20352d">
+<title>California Land Identification Tool</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--ink:#1d2b25;--muted:#66736c;--pine:#20352d;--line:#dce3dc;--paper:#f7f8f5;--gold:#b88a42}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--pine);color:#fff;padding:16px max(20px,calc((100vw - 1500px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{display:flex;gap:12px;align-items:center;font-weight:700}.mark{width:38px;height:38px;border:1px solid #789083;border-radius:10px;display:grid;place-items:center;color:#d5e2d8;font-size:20px}.topnote{color:#c6d2ca;font-size:11px;letter-spacing:.1em}
+.wrap{max-width:1500px;margin:auto;padding:26px 22px 48px}.intro{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;color:#718076;font-size:11px;font-weight:700}h1{font-size:clamp(27px,3.5vw,39px);line-height:1.1;letter-spacing:-.035em;margin:7px 0}.intro p{max-width:760px;color:var(--muted);margin:0}.status{font-size:11px;border:1px solid #d8dfd7;border-radius:99px;padding:7px 11px;color:#58665e;white-space:nowrap;background:#fff}
+.searchbar{display:flex;gap:9px;margin:18px 0 12px}.searchbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:12px 14px;background:#fff;font:inherit}.searchbar button{border:0;border-radius:9px;padding:0 18px;background:var(--pine);color:#fff;font-weight:650;cursor:pointer}.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.chip{font-size:11px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 10px;color:#56645b}
+.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(280px,.8fr);gap:15px}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}.panelhead{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.panelhead strong{font-size:13px}.panelhead span{font-size:10px;color:var(--muted)}.mapwrap{position:relative}#map{height:590px;width:100%;background:#e8ece5}.mapnote{position:absolute;z-index:500;top:12px;left:12px;max-width:calc(100% - 24px);background:#fffed;border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:10px;box-shadow:0 2px 8px #20352d18}.leaflet-control-layers{border:1px solid var(--line)!important;border-radius:9px!important}.leaflet-popup-content{font-size:12px;line-height:1.5}
+.side{padding:16px}.side h2{font-size:15px;margin:0 0 4px}.side>p{font-size:11px;color:var(--muted);margin:0 0 12px}.detail{padding:12px 0;border-top:1px solid var(--line)}.detail b{display:block;font-size:12px;margin-bottom:3px}.detail span{font-size:11px;color:var(--muted)}.pill{display:inline-block;border-radius:5px;padding:3px 7px;background:#edf1ec;color:#4d6253;font-size:10px;margin:3px 3px 0 0}
+.warning{margin-top:12px;background:#f8f3e8;border:1px solid #eadfc8;border-radius:9px;padding:11px 12px;font-size:11px;color:#685b43}.warning b{display:block;margin-bottom:3px}.source{font-size:10px;color:#748078;margin-top:12px}.source a{color:#476657}
+.layerlist{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.layerbtn{display:flex;align-items:center;gap:7px;font-size:11px;border:1px solid var(--line);border-radius:7px;padding:8px;background:#fff}.layerbtn input{accent-color:var(--pine)}
+footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:10px}
+@media(max-width:820px){header{align-items:flex-start;flex-direction:column}.intro{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}#map{height:460px}.wrap{padding:22px 14px 36px}.searchbar button{padding:0 12px}}
+</style></head>
 <body>
-  <header><div class="brand"><div class="mark">⌖</div><div>California Land Identification Tool</div></div><div class="topnote">LAND • OWNERSHIP • ACCESS RESEARCH</div></header>
-  <main class="wrap">
-    <section class="intro"><div><div class="eyebrow">California land research</div><h1>Know the land.<br>Understand the access.</h1><p>Explore land ownership, management boundaries, and recreational access information across California. Search parcels and larger public-land areas in one place.</p></div><div class="status">Interactive map preview</div></section>
-    <form class="searchbar" id="searchForm"><input id="searchInput" aria-label="Search California land" placeholder="Search a county, parcel number, place, or land manager…"><button type="submit">Search</button></form>
-    <div class="filters" aria-label="Land category filters"><span class="filter">All land types</span><span class="filter">Federal</span><span class="filter">State</span><span class="filter">County / local</span><span class="filter">Private parcels</span><span class="filter">Access &amp; restrictions</span></div>
-    <section class="layout">
-      <div class="panel"><div class="panelhead"><strong>California land map</strong><span>Base map • land layers coming next</span></div><div class="map-wrap"><div id="map" role="region" aria-label="Interactive map centered on California"></div><div class="map-status" id="mapStatus">Loading map…</div></div></div>
-      <aside class="panel"><div class="side"><h2>Land information</h2><p>Select a parcel or management area on the map to review its details. Land overlays are not connected yet.</p><div class="item"><b>Ownership &amp; manager</b><span>Federal, state, local, or private — with source attribution.</span></div><div class="item"><b>Recreational activities</b><span>Hunting, fishing, camping, and vehicle access where documented.</span></div><div class="item"><b>Restrictions &amp; permits</b><span>Closures, seasonal rules, permits, and special conditions.</span></div><div class="item"><b>Data confidence</b><span>Source, last-updated date, and verification status for each record.</span></div><div class="notice"><b>Important access notice</b>Ownership alone does not establish public access or permission for a specific activity. Always verify current rules with the responsible land manager before entering or using land.</div></div></aside>
-    </section>
-  </main>
-  <footer>Map tiles © OpenStreetMap contributors. California land ownership and access overlays are not yet connected. Verify current rules with the responsible agency or property owner.</footer>
-  <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
-  <script>
-    const statusEl = document.getElementById('mapStatus');
-    if (window.maplibregl) {
-      const map = new maplibregl.Map({
-        container: 'map',
-        style: {
-          version: 8,
-          sources: {
-            osm: {
-              type: 'raster',
-              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-              tileSize: 256,
-              attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
-            }
-          },
-          layers: [{ id: 'osm', type: 'raster', source: 'osm', minzoom: 0, maxzoom: 19 }]
-        },
-        center: [-120.2, 37.2],
-        zoom: 5.3,
-        minZoom: 4,
-        maxZoom: 16
-      });
-      map.addControl(new maplibregl.NavigationControl(), 'top-right');
-      map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-left');
-      map.on('load', () => { statusEl.textContent = 'California • Base map only'; });
-      map.on('error', () => { statusEl.textContent = 'Map loading issue — check connection and refresh'; });
-    } else {
-      statusEl.textContent = 'Map library could not load. Please refresh.';
-    }
-    document.getElementById('searchForm').addEventListener('submit', function(event) {
-      event.preventDefault();
-      const query = document.getElementById('searchInput').value.trim();
-      if (query) alert('Search is not connected yet. Parcel and land-management datasets are the next development step. Search entered: ' + query);
-    });
-  </script>
-</body>
-</html>
+<header><div class="brand"><div class="mark">⌖</div><div>California Land Identification Tool</div></div><div class="topnote">LAND • OWNERSHIP • ACCESS RESEARCH</div></header>
+<main class="wrap">
+<section class="intro"><div><div class="eyebrow">California land research</div><h1>Know the land. Understand the access.</h1><p>Explore public land ownership and management across California. Search a place, inspect mapped land, and review what is known—and what still needs verification—about recreational access.</p></div><div class="status">Interactive map • Data preview</div></section>
+<form class="searchbar" id="searchForm"><input id="searchInput" placeholder="Search a place, address, landmark, or coordinates…" aria-label="Search for a place"><button type="submit">Find location</button></form>
+<div class="quick"><span class="chip">California statewide view</span><span class="chip">Public ownership layer</span><span class="chip">Activity permissions shown separately</span></div>
+<section class="layout">
+<div class="panel"><div class="panelhead"><strong>California land map</strong><span id="mapState">Loading map and public-land layer…</span></div><div class="mapwrap"><div id="map" aria-label="Interactive map of California"></div><div class="mapnote">Toggle the ownership layer using the map controls. Select a mapped area for details.</div></div></div>
+<aside class="panel"><div class="side"><h2 id="detailTitle">Land information</h2><p id="detailIntro">Select a mapped public-land area to see its ownership category and agency attribution.</p>
+<div class="detail"><b>Ownership / manager</b><span id="ownerInfo">Not selected</span></div>
+<div class="detail"><b>Public access</b><span id="accessInfo">Not established by ownership data. Access routes and easements require separate verification.</span></div>
+<div class="detail"><b>Hunting</b><span>Not evaluated for this specific location. Check the managing agency, CDFW regulations, seasons, and closures.</span></div>
+<div class="detail"><b>Fishing</b><span>Not evaluated for this specific location. Check waterbody rules, licenses, seasons, and restrictions.</span></div>
+<div class="detail"><b>Camping</b><span>Not evaluated for this specific location. Confirm designated-site rules, permits, and stay limits.</span></div>
+<div class="detail"><b>Motor vehicle use</b><span>Not evaluated for this specific location. Use only routes designated by the land manager.</span></div>
+<div class="warning"><b>Do not treat ownership as permission.</b>A public ownership boundary does not prove that a parcel is accessible or that a particular activity is allowed. Private land access requires landowner permission; public land may have closures or activity-specific restrictions.</div>
+<div class="source">Ownership source: <a href="https://data.ca.gov/@cal-fire/california-land-ownership-public" target="_blank" rel="noopener">CAL FIRE California Land Ownership Public</a>. Dataset metadata last updated November 26, 2026. It does not include privately owned parcels and notes known data gaps.</div>
+<div class="source">Parcel boundaries and county assessor identifiers are not yet integrated statewide. County parcel availability and update schedules vary.</div>
+</div></aside>
+</section>
+</main>
+<footer>Map tiles © OpenStreetMap contributors. Public-land ownership © CAL FIRE and contributing source agencies. Always verify current rules with the responsible land manager before entering land or recreating.</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/esri-leaflet@3.0.14/dist/esri-leaflet.js"></script>
+<script>
+(function(){
+ const state=document.getElementById('mapState');
+ const detailTitle=document.getElementById('detailTitle');
+ const detailIntro=document.getElementById('detailIntro');
+ const ownerInfo=document.getElementById('ownerInfo');
+ const accessInfo=document.getElementById('accessInfo');
+ if(!window.L){state.textContent='Map library unavailable. Refresh the page.';return;}
+ const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([37.2,-120.2],5.7);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+ const colors={
+  'Local Government':'#c7a975','Non-Profit Conservancies and Trusts':'#4e8948',
+  'CA Dept. of Forestry and Fire Protection':'#e8654d','CA Dept. of Parks and Recreation':'#72c9c8',
+  'CA Dept. of Fish and Wildlife':'#7ccdef','Other State Lands':'#397fc0',
+  'US Bureau of Indian Affairs / Tribal':'#e8d99a','US Bureau of Land Management':'#d4c83c',
+  'US Bureau of Reclamation':'#dca234','US Department of Defense':'#d9a5ad',
+  'US Fish and Wildlife Service':'#aebbd9','US Forest Service':'#83b978',
+  'US National Park Service':'#c79bdf','Other Federal Lands':'#a92a34'
+ };
+ const ownership=L.esri.featureLayer({
+  url:'https://jujyio9tsa7ehvfz.svcs1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/Public_Land_Ownership_view/FeatureServer/0',
+  fields:['OBJECTID','Own_Level','Own_Agency','Own_Group'],
+  simplifyFactor:0.5,precision:5,
+  style:function(feature){const group=feature.properties.Own_Group;return{color:'#425448',weight:0.7,opacity:0.8,fillColor:colors[group]||'#8da18e',fillOpacity:0.55};}
+ });
+ ownership.on('loading',()=>{state.textContent='Loading CAL FIRE public ownership data…';});
+ ownership.on('load',()=>{state.textContent='CAL FIRE public ownership layer available';});
+ ownership.on('requesterror',()=>{state.textContent='Base map loaded; ownership service temporarily unavailable';});
+ ownership.on('click',function(e){
+  const p=e.layer.feature.properties||{};
+  detailTitle.textContent=p.Own_Group||'Mapped public land';
+  detailIntro.textContent='Ownership record from the statewide CAL FIRE public ownership layer.';
+  ownerInfo.textContent=[p.Own_Level,p.Own_Agency,p.Own_Group].filter(Boolean).join(' • ')||'Agency details not supplied';
+  accessInfo.textContent='Not determined by this ownership record. Check public road access, easements, closures, and land-manager rules.';
+  const popup='<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+escapeHtml(p.Own_Agency||'Agency not listed')+'<br><small>Ownership information only — access and activity permissions require separate verification.</small>';
+  L.popup().setLatLng(e.latlng).setContent(popup).openOn(map);
+ });
+ ownership.addTo(map);
+ L.control.layers(null,{'Public land ownership (CAL FIRE)':ownership},{collapsed:false}).addTo(map);
+ L.control.scale({imperial:true,metric:true}).addTo(map);
+ function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ document.getElementById('searchForm').addEventListener('submit',async function(e){
+  e.preventDefault();const q=document.getElementById('searchInput').value.trim();if(!q)return;
+  state.textContent='Searching for location…';
+  try{
+   const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(q+', California, USA');
+   const res=await fetch(url,{headers:{'Accept':'application/json'}});if(!res.ok)throw new Error('Search unavailable');
+   const data=await res.json();if(!data.length){state.textContent='No matching location found. Try a city, park, or address.';return;}
+   const place=data[0];map.setView([Number(place.lat),Number(place.lon)],13);
+   state.textContent='Showing: '+place.display_name.split(',').slice(0,3).join(',');
+  }catch(err){state.textContent='Location search failed. Try again in a moment.';}
+ });
+})();
+</script>
+</body></html>
