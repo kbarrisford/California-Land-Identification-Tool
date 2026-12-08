@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#20352d">
-  <meta name="description" content="A California land identification and recreational access research tool.">
+  <meta name="description" content="Explore California land ownership, management boundaries, and recreational access information.">
   <title>California Land Identification Tool</title>
+  <link href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" rel="stylesheet">
   <style>
     :root{color-scheme:light;--ink:#1d2b25;--muted:#66736c;--pine:#20352d;--sage:#e9eee8;--line:#dce3dc;--paper:#f7f8f5;--gold:#b88a42}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -18,32 +19,60 @@
     .searchbar{display:flex;gap:10px;margin:24px 0 16px}.searchbar input{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:13px 15px;background:#fff;font:inherit}.searchbar button{border:0;border-radius:9px;padding:0 20px;background:var(--pine);color:#fff;font:600 14px inherit;cursor:pointer}
     .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.filter{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:#536158;font-size:12px}
     .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.8fr);gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}.panelhead{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.panelhead strong{font-size:14px}.panelhead span{font-size:11px;color:var(--muted)}
-    .map{min-height:480px;position:relative;display:grid;place-items:center;overflow:hidden;background-color:#e8ece5;background-image:linear-gradient(30deg,transparent 48%,#d4ddd2 49%,#d4ddd2 50%,transparent 51%),linear-gradient(120deg,transparent 48%,#d4ddd2 49%,#d4ddd2 50%,transparent 51%);background-size:92px 92px}
-    .mapcard{max-width:390px;margin:24px;padding:24px;background:#ffffffed;border:1px solid #d8e0d7;border-radius:12px;text-align:center;box-shadow:0 8px 28px #20352d12}.mapicon{font-size:32px;color:#718b79}.mapcard h2{font-size:18px;margin:8px 0}.mapcard p{font-size:13px;color:var(--muted);margin:0}
-    .legend{position:absolute;bottom:14px;left:14px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font-size:11px;color:#5b685f;display:flex;gap:12px;flex-wrap:wrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#76927b}
+    #map{height:520px;width:100%;background:#e8ece5}.map-status{position:absolute;z-index:2;left:14px;top:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 11px;font-size:11px;color:#58665e;box-shadow:0 2px 8px #20352d12}
+    .map-wrap{position:relative}.maplibregl-ctrl-group{border-radius:9px!important;overflow:hidden}.maplibregl-ctrl-attrib{font-size:10px}
     .side{padding:18px}.side h2{font-size:16px;margin:0 0 6px}.side>p{font-size:12px;color:var(--muted);margin:0 0 18px}.item{padding:13px 0;border-top:1px solid var(--line)}.item b{display:block;font-size:13px;margin-bottom:3px}.item span{font-size:12px;color:var(--muted)}
     .notice{margin-top:18px;background:#f7f3e9;border:1px solid #eadfc8;border-radius:10px;padding:13px 14px;font-size:12px;color:#685b43}.notice b{display:block;margin-bottom:4px}
     footer{max-width:1440px;margin:auto;padding:0 24px 28px;color:#7b867f;font-size:11px}
-    @media(max-width:760px){header{align-items:flex-start;flex-direction:column}.intro{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}.map{min-height:390px}.searchbar button{padding:0 13px}.wrap{padding:26px 16px 40px}}
+    @media(max-width:760px){header{align-items:flex-start;flex-direction:column}.intro{align-items:flex-start;flex-direction:column}.layout{grid-template-columns:1fr}#map{height:430px}.searchbar button{padding:0 13px}.wrap{padding:26px 16px 40px}}
   </style>
 </head>
 <body>
   <header><div class="brand"><div class="mark">⌖</div><div>California Land Identification Tool</div></div><div class="topnote">LAND • OWNERSHIP • ACCESS RESEARCH</div></header>
   <main class="wrap">
-    <section class="intro"><div><div class="eyebrow">California land research</div><h1>Know the land.<br>Understand the access.</h1><p>Explore land ownership, management boundaries, and recreational access information across California. Search parcels and larger public-land areas in one place.</p></div><div class="status">Early development preview</div></section>
+    <section class="intro"><div><div class="eyebrow">California land research</div><h1>Know the land.<br>Understand the access.</h1><p>Explore land ownership, management boundaries, and recreational access information across California. Search parcels and larger public-land areas in one place.</p></div><div class="status">Interactive map preview</div></section>
     <form class="searchbar" id="searchForm"><input id="searchInput" aria-label="Search California land" placeholder="Search a county, parcel number, place, or land manager…"><button type="submit">Search</button></form>
     <div class="filters" aria-label="Land category filters"><span class="filter">All land types</span><span class="filter">Federal</span><span class="filter">State</span><span class="filter">County / local</span><span class="filter">Private parcels</span><span class="filter">Access &amp; restrictions</span></div>
     <section class="layout">
-      <div class="panel"><div class="panelhead"><strong>California land map</strong><span>Map layers will appear here</span></div><div class="map"><div class="mapcard"><div class="mapicon">⌖</div><h2>Interactive map coming next</h2><p>The map will combine parcel boundaries with public-land ownership and management layers. No ownership or access data is being represented until authoritative datasets are connected.</p></div><div class="legend"><span><i class="dot"></i>Public land layer</span><span><i class="dot" style="background:#b88a42"></i>Parcel layer</span><span><i class="dot" style="background:#8294a1"></i>Access information</span></div></div></div>
-      <aside class="panel"><div class="side"><h2>Land information</h2><p>Select a parcel or management area on the map to review its details.</p><div class="item"><b>Ownership &amp; manager</b><span>Federal, state, local, or private — with source attribution.</span></div><div class="item"><b>Recreational activities</b><span>Hunting, fishing, camping, and vehicle access where documented.</span></div><div class="item"><b>Restrictions &amp; permits</b><span>Closures, seasonal rules, permits, and special conditions.</span></div><div class="item"><b>Data confidence</b><span>Source, last-updated date, and verification status for each record.</span></div><div class="notice"><b>Important access notice</b>Ownership alone does not establish public access or permission for a specific activity. Always verify current rules with the responsible land manager before entering or using land.</div></div></aside>
+      <div class="panel"><div class="panelhead"><strong>California land map</strong><span>Base map • land layers coming next</span></div><div class="map-wrap"><div id="map" role="region" aria-label="Interactive map centered on California"></div><div class="map-status" id="mapStatus">Loading map…</div></div></div>
+      <aside class="panel"><div class="side"><h2>Land information</h2><p>Select a parcel or management area on the map to review its details. Land overlays are not connected yet.</p><div class="item"><b>Ownership &amp; manager</b><span>Federal, state, local, or private — with source attribution.</span></div><div class="item"><b>Recreational activities</b><span>Hunting, fishing, camping, and vehicle access where documented.</span></div><div class="item"><b>Restrictions &amp; permits</b><span>Closures, seasonal rules, permits, and special conditions.</span></div><div class="item"><b>Data confidence</b><span>Source, last-updated date, and verification status for each record.</span></div><div class="notice"><b>Important access notice</b>Ownership alone does not establish public access or permission for a specific activity. Always verify current rules with the responsible land manager before entering or using land.</div></div></aside>
     </section>
   </main>
-  <footer>California Land Identification Tool • Development preview • Land and access information must be verified with the responsible agency or property owner.</footer>
+  <footer>Map tiles © OpenStreetMap contributors. California land ownership and access overlays are not yet connected. Verify current rules with the responsible agency or property owner.</footer>
+  <script src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
   <script>
+    const statusEl = document.getElementById('mapStatus');
+    if (window.maplibregl) {
+      const map = new maplibregl.Map({
+        container: 'map',
+        style: {
+          version: 8,
+          sources: {
+            osm: {
+              type: 'raster',
+              tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+              tileSize: 256,
+              attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+            }
+          },
+          layers: [{ id: 'osm', type: 'raster', source: 'osm', minzoom: 0, maxzoom: 19 }]
+        },
+        center: [-120.2, 37.2],
+        zoom: 5.3,
+        minZoom: 4,
+        maxZoom: 16
+      });
+      map.addControl(new maplibregl.NavigationControl(), 'top-right');
+      map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }), 'bottom-left');
+      map.on('load', () => { statusEl.textContent = 'California • Base map only'; });
+      map.on('error', () => { statusEl.textContent = 'Map loading issue — check connection and refresh'; });
+    } else {
+      statusEl.textContent = 'Map library could not load. Please refresh.';
+    }
     document.getElementById('searchForm').addEventListener('submit', function(event) {
       event.preventDefault();
       const query = document.getElementById('searchInput').value.trim();
-      if (query) alert('Search will be enabled when California parcel and land-management datasets are connected. Your search: ' + query);
+      if (query) alert('Search is not connected yet. Parcel and land-management datasets are the next development step. Search entered: ' + query);
     });
   </script>
 </body>
