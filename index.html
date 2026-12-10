@@ -33,7 +33,8 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
 <div class="detail"><b>Camping</b><span id="campingInfo">Camping is site- and manager-specific. Check designated campgrounds, dispersed-camping rules, permits, fire restrictions, and stay limits.</span></div>
 <div class="detail"><b>Motor vehicle use</b><span id="vehicleInfo">Use only routes designated for the vehicle type and season. The Forest Service publishes MVUM route and seasonal-use data.</span></div>
 <div class="detail"><b>Official activity & access sources</b><div class="source"><a href="https://wildlife.ca.gov/lands" target="_blank" rel="noopener">CDFW lands, closures & rules</a> · <a href="https://wildlife.ca.gov/Regulations/Fishing" target="_blank" rel="noopener">Hunting & fishing regulations</a> · <a href="https://wildlife.ca.gov/Fishing/Guide" target="_blank" rel="noopener">CDFW Fishing Guide</a></div><div class="source"><a href="https://www.blm.gov/programs/recreation/recreation-activities/california" target="_blank" rel="noopener">BLM California recreation rules</a> · <a href="https://www.blm.gov/maps/frequently-requested/california" target="_blank" rel="noopener">BLM maps & travel planning</a> · <a href="https://www.blm.gov/programs/recreation/recreation-programs/travel-and-transportation/public-lands-access-data" target="_blank" rel="noopener">BLM legal access data</a></div><div class="source"><a href="https://www.parks.ca.gov/?page_id=862" target="_blank" rel="noopener">State Parks GIS (routes, campsites, day-use areas)</a> · <a href="https://www.parks.ca.gov/?page_id=21300" target="_blank" rel="noopener">State Parks rules</a> · <a href="https://www.fs.usda.gov/visit/know-before-you-go" target="_blank" rel="noopener">USFS visit rules</a> · <a href="https://apps.fs.usda.gov/arcx/rest/services/EDW/EDW_MVUM_02/MapServer" target="_blank" rel="noopener">USFS motor-vehicle-use map data</a></div><div class="source"><a href="https://www.nps.gov/aboutus/visitation.htm" target="_blank" rel="noopener">National Park Service visitor information</a> · <a href="https://www.recreation.gov/" target="_blank" rel="noopener">Federal campground reservations</a></div></div>
-<div class="warning"><b>Do not treat ownership as permission.</b>A public ownership boundary does not prove that a parcel is accessible or that a particular activity is allowed. Private land access requires landowner permission; public land may have closures or activity-specific restrictions.</div>
+<div class="detail" id="liveInfo"><b>Live location checks</b><span id="liveStatus">Select a mapped area to query official recreation and route datasets.</span><div id="liveResults" class="source"></div><div id="liveChecked" class="source"></div></div>
+<div class="warning"><b>Important legal and data-use notice</b>This website is an informational research aid, not legal advice or authorization to enter land or conduct an activity. Information is obtained from third-party government datasets and publications that may be incomplete, delayed, unavailable, generalized, or inconsistent with current field conditions. No warranty is made as to accuracy, completeness, timeliness, availability, or fitness for a particular purpose. The site operator disclaims liability to the fullest extent permitted by law for losses, injuries, citations, property damage, or other consequences arising from use of or reliance on this website. This notice does not waive rights or liabilities that cannot legally be waived. Users must independently verify current regulations, access rights, permits, closures, and conditions with the responsible agency before acting. Official statutes, regulations, orders, maps, and agency directions control.</div><div class="warning"><b>Do not treat ownership as permission.</b>A public ownership boundary does not prove that a parcel is accessible or that a particular activity is allowed. Private land access requires landowner permission; public land may have closures or activity-specific restrictions.</div>
 <div class="source">Ownership source: <a href="https://data.ca.gov/@cal-fire/california-land-ownership-public" target="_blank" rel="noopener">CAL FIRE California Land Ownership Public</a>. Dataset metadata last updated November 26, 2026. It does not include privately owned parcels and notes known data gaps.</div>
 <div class="source">Parcel boundaries and county assessor identifiers are not yet integrated statewide. County parcel availability and update schedules vary.</div>
 </div></aside>
@@ -81,6 +82,7 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
   ownerInfo.textContent=[p.Own_Level,p.Own_Agency,p.Own_Group].filter(Boolean).join(' • ')||'Agency details not supplied';
   const agency=String(p.Own_Group||'')+' '+String(p.Own_Agency||'');
   accessInfo.textContent='Ownership is confirmed by this dataset; legal entry to this specific polygon is not confirmed. Check public-road frontage, recorded easements, agency access points, and current closures. BLM legal access data is available for BLM-managed lands; it does not authorize use of private land crossed.';
+  loadLiveLocationData(e.latlng,p);
   huntingInfo.textContent=/Bureau of Land Management/i.test(agency)?'BLM states its public lands are generally open to hunting unless specifically prohibited, subject to CDFW seasons, licenses, area rules, closures, and access. Verify with the local BLM field office.':/National Park Service/i.test(agency)?'Do not assume hunting is allowed. National Park units have unit-specific enabling laws and regulations; check the exact park rules and superintendent orders.':/Parks and Recreation/i.test(agency)?'California State Parks generally prohibit hunting except in specifically designated recreation areas. Verify the park unit regulations and current closures.':/Fish and Wildlife/i.test(agency)?'CDFW lands have property-specific hunting and public-use rules, closures, and sometimes lands-pass requirements. Check the property page before entry.':'Hunting depends on the managing agency, unit-specific orders, CDFW season/zone rules, and closures. Use the CDFW regulations and contact the land manager to verify this exact location.';
   fishingInfo.textContent='Fishing permission and limits depend on the waterbody, species, district, season, gear rules, and closures—not simply land ownership. Use the CDFW Fishing Guide and current freshwater or ocean regulations for this exact water.';
   campingInfo.textContent=/Parks and Recreation/i.test(agency)?'State Park camping is limited to areas and sites designated by the park; reservations and unit-specific stay, fire, and occupancy rules may apply.':/Bureau of Land Management/i.test(agency)?'BLM manages developed campgrounds and dispersed camping areas; local field-office orders, stay limits, fire restrictions, and seasonal closures apply. Check the local BLM office and current alerts.':/Forest Service/i.test(agency)?'National Forest camping may include developed and dispersed options, but forest orders, wilderness rules, fire restrictions, stay limits, and local closures apply. Check the forest-specific rules and alerts.':/Fish and Wildlife/i.test(agency)?'Do not assume overnight camping is allowed on CDFW wildlife areas or ecological reserves. Property-specific public-use rules and closures control.':'Camping is unit-specific. Confirm that overnight camping is authorized at the exact site and check permits, fire restrictions, stay limits, and seasonal closures.';
@@ -91,6 +93,40 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
  ownership.addTo(map);
  L.control.layers(null,{'Public land ownership (CAL FIRE)':ownership},{collapsed:false}).addTo(map);
  L.control.scale({imperial:true,metric:true}).addTo(map);
+
+ async function loadLiveLocationData(latlng,properties){
+  const status=document.getElementById('liveStatus'),results=document.getElementById('liveResults'),checked=document.getElementById('liveChecked');
+  status.textContent='Checking live government recreation and route services…';results.innerHTML='';checked.textContent='';
+  const lat=latlng.lat,lon=latlng.lng,stamp=new Date().toLocaleString();
+  const esc=s=>escapeHtml(s==null?'':String(s));
+  const query=async(base)=>{
+   const params=new URLSearchParams({f:'json',where:'1=1',geometry:lon+','+lat,geometryType:'esriGeometryPoint',inSR:'4326',spatialRel:'esriSpatialRelIntersects',outFields:'*',returnGeometry:'false'});
+   const response=await fetch(base+'/query?'+params.toString(),{headers:{Accept:'application/json'}});
+   if(!response.ok)throw new Error('HTTP '+response.status);
+   const json=await response.json();if(json.error)throw new Error(json.error.message||'Service error');return json;
+  };
+  const tasks=[
+   {name:'BLM California recreation sites',url:'https://gis.blm.gov/caarcgis/rest/services/Recreation/BLM_CA_RECS/FeatureServer/0'},
+   {name:'BLM California recreation areas',url:'https://gis.blm.gov/caarcgis/rest/services/Recreation/BLM_CA_RECS/FeatureServer/1'},
+   {name:'U.S. Forest Service designated motor routes',url:'https://services.arcgis.com/xOi1kZaI0eWDREZv/ArcGIS/rest/services/Motor_Vehicle_Use_Map_Roads/FeatureServer/0'}
+  ];
+  const out=[];
+  await Promise.all(tasks.map(async task=>{
+   try{
+    const data=await query(task.url),features=data.features||[];
+    if(!features.length){out.push('<b>'+esc(task.name)+':</b> No intersecting record returned at this coordinate. This does not prove no recreation opportunity or route exists.');return;}
+    const rows=features.slice(0,5).map(f=>{
+     const a=f.attributes||{};
+     const vals=Object.entries(a).filter(([k,v])=>v!==null&&v!==''&&!/^OBJECTID|^FID$|^GlobalID$/i.test(k)).slice(0,10).map(([k,v])=>'<span><b>'+esc(k.replace(/_/g,' '))+':</b> '+esc(v)+'</span>');
+     return '<div style="margin:6px 0;padding:7px;border:1px solid #dce3dc;border-radius:6px">'+vals.join(' · ')+'</div>';
+    }).join('');
+    out.push('<b>'+esc(task.name)+' — '+features.length+' matching record(s)</b>'+rows);
+   }catch(err){out.push('<b>'+esc(task.name)+':</b> Live service unavailable ('+esc(err.message)+'). No conclusion about permission or availability can be drawn.');}
+  }));
+  results.innerHTML=out.join('<div style="height:7px"></div>');
+  status.textContent='Live checks completed for '+lat.toFixed(5)+', '+lon.toFixed(5)+'.';
+  checked.textContent='Checked at '+stamp+'. The source dataset may update less frequently than this query.';
+ }
  function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  document.getElementById('searchForm').addEventListener('submit',async function(e){
   e.preventDefault();const q=document.getElementById('searchInput').value.trim();if(!q)return;
