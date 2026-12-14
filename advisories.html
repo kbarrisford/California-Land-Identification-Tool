@@ -68,7 +68,7 @@ async function loadAlerts(){
    const p=f.properties||{};
    const area=String(p.areaDesc||'');
    counties.forEach(county=>{
-    const re=new RegExp('(^|[,;]\\s*)'+county.replace(/[.*+?^$\\{}()|[\\]\\\\]/g,'\\$&')+' County(?=,|;|$)','i');
+    const re=new RegExp('(^|[,;]\\s*)'+county+'(?: County)?(?=,|;|$)','i');
     if(re.test(area))map.get(county).push({event:p.event,headline:p.headline||''});
    });
   });
