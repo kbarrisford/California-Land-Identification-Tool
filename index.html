@@ -98,6 +98,10 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
  });
  ownership.addTo(map);
  map.on('click',function(e){
+  if(!map.hasLayer(ownership)){
+   L.popup().setLatLng(e.latlng).setContent('<b>Turn on the public ownership layer</b><br>Enable “Public land ownership (CAL FIRE)” in the map controls before interpreting this location.').openOn(map);
+   return;
+  }
   detailTitle.textContent='No mapped public-land record';
   detailIntro.textContent='The clicked location has no matching polygon in the CAL FIRE public ownership layer.';
   ownerInfo.textContent='Private ownership is possible, but it is not confirmed by this map. The CAL FIRE dataset does not include privately owned parcels and may also have coverage gaps.';
