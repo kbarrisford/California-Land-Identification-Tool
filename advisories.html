@@ -1,108 +1,87 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#20352d">
-<title>California Counties | Regional Evidence Advisory</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#20352d">
+<title>California Fire Advisory | California Land Identification Tool</title>
 <style>
-:root{--ink:#1d2b25;--muted:#66736c;--pine:#20352d;--line:#dce3dc;--paper:#f7f8f5;--gold:#b88a42}
+:root{--ink:#1d2b25;--muted:#66736c;--pine:#20352d;--line:#dce3dc;--paper:#f7f8f5;--gold:#b88a42;--red:#a33b2e}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:var(--pine);color:#fff;padding:16px max(20px,calc((100vw - 1050px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header a{color:#e1e9e3;text-decoration:none;font-size:12px}
-main{max-width:1050px;margin:auto;padding:30px 22px 55px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;color:#718076;font-size:11px;font-weight:700}h1{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.035em;margin:7px 0 12px}h2{font-size:18px;color:var(--pine);margin:25px 0 8px}.lead{color:var(--muted);max-width:850px}
-.notice{background:#fbf5e9;border:1px solid #eadfc8;border-left:4px solid var(--gold);padding:14px 16px;border-radius:8px;margin:18px 0;color:#65583f;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:15px 0}.county{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}.county h3{margin:0 0 7px;font-size:17px}.level{display:inline-block;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:750;letter-spacing:.04em;margin-bottom:8px}.moderate{background:#fff0d7;color:#805313}.unknown{background:#edf0ed;color:#56645b}.county p{font-size:12px;color:#526057;margin:6px 0}.county ul{padding-left:17px;margin:7px 0}.county li{font-size:12px;margin:4px 0}.small{font-size:11px;color:var(--muted)}a{color:#426651;font-weight:650}.method{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}.method li{font-size:13px;margin:6px 0}footer{max-width:1050px;margin:auto;padding:0 22px 25px;color:#7b867f;font-size:10px}
-</style></head>
-<body>
+header{background:var(--pine);color:#fff;padding:16px max(20px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}header a{color:#e1e9e3;text-decoration:none;font-size:12px}
+main{max-width:1120px;margin:auto;padding:30px 22px 55px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;color:#718076;font-size:11px;font-weight:700}h1{font-size:clamp(28px,4vw,42px);line-height:1.12;letter-spacing:-.035em;margin:7px 0 12px}h2{font-size:19px;color:var(--pine);margin:26px 0 8px}.lead{color:var(--muted);max-width:900px}
+.notice{background:#fff7e9;border:1px solid #eadfc8;border-left:4px solid var(--gold);padding:14px 16px;border-radius:8px;margin:18px 0;color:#65583f;font-size:13px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}.toolbar input{flex:1;min-width:210px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}.toolbar button{padding:11px 15px;border:0;border-radius:8px;background:var(--pine);color:#fff;font-weight:700;cursor:pointer}.meta{font-size:12px;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px;margin:15px 0}.county{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px}.county h3{margin:0 0 6px;font-size:17px}.status{display:inline-block;border-radius:99px;padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:.035em;margin:3px 0 8px;background:#edf0ed;color:#526057}.status.alert{background:#fde9e6;color:#922e23}.county p{font-size:12px;color:#526057;margin:6px 0}.county a,.sources a{color:#426651;font-weight:650}.county .links{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:12px}.method{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}.method li{font-size:13px;margin:7px 0}.small{font-size:11px;color:var(--muted)}footer{max-width:1120px;margin:auto;padding:0 22px 25px;color:#7b867f;font-size:10px}
+</style></head><body>
 <header><strong>⌖ California Land Identification Tool</strong><nav><a href="index.html">Map</a> · <a href="sources.html">Sources & methodology</a></nav></header>
-<main>
-<div class="eyebrow">Statewide view • All 58 California counties</div>
-<h1>County-level safety evidence advisory</h1>
-<p class="lead">A preliminary, county-level evidence screen covering all 58 California counties. It summarizes the latest statewide public records reviewed for this expansion—not whether a visitor will encounter crime at a particular location or parcel.</p>
-<div class="notice"><b>Important: this is not a measured visitor-risk rating.</b> “Moderate evidence advisory” means the 2025 California DOJ EPIC release reports one or more eradication sites in that county. It does not mean the county, its public lands, or any recreation area is dangerous. EPIC results are countywide enforcement activity and do not identify public-land parcels. Homicide counts are also countywide and do not measure visitor risk. Do not infer cartel presence, identify grow sites, or approach suspicious locations from these records.</div>
-<h2>All 58 counties — statewide evidence snapshot</h2><p class="lead">The same conservative evidence trigger is applied consistently across all 58 California counties: counties with a reported 2025 EPIC eradication-site total receive a Moderate Evidence Advisory. Reconnaissance-only counties and counties without a 2025 EPIC county entry remain unassigned. Countywide homicide counts are shown for context only and never determine the label.</p>
-<div class="method tablewrap"><table><thead><tr><th>County</th><th>2025 EPIC result</th><th>2025 reported homicide crimes</th><th>Evidence status</th></tr></thead><tbody><tr><td>Alameda</td><td>1 sites; 5,838 plants</td><td>75</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Alpine</td><td>No county entry in 2025 EPIC release</td><td>0</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Amador</td><td>No county entry in 2025 EPIC release</td><td>0</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Butte</td><td>11 sites; 25,003 plants</td><td>9</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Calaveras</td><td>No county entry in 2025 EPIC release</td><td>1</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Colusa</td><td>No county entry in 2025 EPIC release</td><td>0</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Contra Costa</td><td>No county entry in 2025 EPIC release</td><td>31</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Del Norte</td><td>No county entry in 2025 EPIC release</td><td>0</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>El Dorado</td><td>No county entry in 2025 EPIC release</td><td>2</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Fresno</td><td>49 sites; 36,284 plants</td><td>40</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Glenn</td><td>No county entry in 2025 EPIC release</td><td>0</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Humboldt</td><td>No county entry in 2025 EPIC release</td><td>2</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Imperial</td><td>No county entry in 2025 EPIC release</td><td>3</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Inyo</td><td>Reconnaissance only; no eradication-site total</td><td>0</td><td><span class="level unknown">NO LEVEL — RECONNAISSANCE ONLY</span></td></tr>
-<tr><td>Kern</td><td>127 sites; 114,341 plants</td><td>61</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Kings</td><td>Reconnaissance only; no eradication-site total</td><td>13</td><td><span class="level unknown">NO LEVEL — RECONNAISSANCE ONLY</span></td></tr>
-<tr><td>Lake</td><td>29 sites; 33,836 plants</td><td>4</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Lassen</td><td>23 sites; 46,513 plants</td><td>1</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Los Angeles</td><td>16 sites; 44,038 plants</td><td>487</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Madera</td><td>Reconnaissance only; no eradication-site total</td><td>9</td><td><span class="level unknown">NO LEVEL — RECONNAISSANCE ONLY</span></td></tr>
-<tr><td>Marin</td><td>1 sites; 313 plants</td><td>1</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Mariposa</td><td>8 sites; 4,418 plants</td><td>0</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Mendocino</td><td>93 sites; 105,053 plants</td><td>2</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Merced</td><td>No county entry in 2025 EPIC release</td><td>14</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Modoc</td><td>No county entry in 2025 EPIC release</td><td>1</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Mono</td><td>No county entry in 2025 EPIC release</td><td>0</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Monterey</td><td>1 sites; 142 plants</td><td>17</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Napa</td><td>1 sites; 148 plants</td><td>11</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Nevada</td><td>20 sites; 16,366 plants</td><td>2</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Orange</td><td>No county entry in 2025 EPIC release</td><td>46</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Placer</td><td>Reconnaissance only; no eradication-site total</td><td>5</td><td><span class="level unknown">NO LEVEL — RECONNAISSANCE ONLY</span></td></tr>
-<tr><td>Plumas</td><td>No county entry in 2025 EPIC release</td><td>0</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Riverside</td><td>40 sites; 113,377 plants</td><td>72</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Sacramento</td><td>No county entry in 2025 EPIC release</td><td>67</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>San Benito</td><td>2 sites; 22 plants</td><td>1</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>San Bernardino</td><td>5 sites; 32,928 plants</td><td>95</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>San Diego</td><td>6 sites; 4,487 plants</td><td>56</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>San Francisco</td><td>No county entry in 2025 EPIC release</td><td>28</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>San Joaquin</td><td>No county entry in 2025 EPIC release</td><td>50</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>San Luis Obispo</td><td>No county entry in 2025 EPIC release</td><td>4</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>San Mateo</td><td>1 sites; 1,113 plants</td><td>5</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Santa Barbara</td><td>Reconnaissance only; no eradication-site total</td><td>9</td><td><span class="level unknown">NO LEVEL — RECONNAISSANCE ONLY</span></td></tr>
-<tr><td>Santa Clara</td><td>3 sites; 330 plants</td><td>35</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Santa Cruz</td><td>1 sites; 400 plants</td><td>2</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Shasta</td><td>47 sites; 35,667 plants</td><td>7</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Sierra</td><td>No county entry in 2025 EPIC release</td><td>0</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Siskiyou</td><td>62 sites; 57,572 plants</td><td>4</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Solano</td><td>Reconnaissance only; no eradication-site total</td><td>28</td><td><span class="level unknown">NO LEVEL — RECONNAISSANCE ONLY</span></td></tr>
-<tr><td>Sonoma</td><td>No county entry in 2025 EPIC release</td><td>17</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Stanislaus</td><td>4 sites; 2,151 plants</td><td>16</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Sutter</td><td>No county entry in 2025 EPIC release</td><td>3</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Tehama</td><td>No county entry in 2025 EPIC release</td><td>1</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Trinity</td><td>49 sites; 24,100 plants</td><td>0</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Tulare</td><td>9 sites; 11,806 plants</td><td>20</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Tuolumne</td><td>3 sites; 883 plants</td><td>0</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Ventura</td><td>1 sites; 2,484 plants</td><td>14</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr>
-<tr><td>Yolo</td><td>No county entry in 2025 EPIC release</td><td>2</td><td><span class="level unknown">NO LEVEL — INSUFFICIENT DATA</span></td></tr>
-<tr><td>Yuba</td><td>3 sites; 8,845 plants</td><td>1</td><td><span class="level moderate">MODERATE EVIDENCE ADVISORY</span></td></tr></tbody></table><p class="small">EPIC site/plant figures are countywide enforcement outputs. “Reconnaissance only” is not an eradication count. “No county entry” does not mean zero activity. Homicide figures are countywide counts and do not determine the evidence status.</p></div>
-
-<h2>County agency reporting limitations</h2>
-<p class="lead">County sheriff reporting is not yet available in a consistent, comparable format for all 58 counties. Because agency workload figures, media logs, and incident summaries use different definitions and reporting periods, they are not incorporated into county labels or used to rank counties. The advisory applies the same statewide EPIC evidence trigger everywhere, with homicide counts shown only as context.</p>
-<h2>Additional forest-specific public input</h2>
-<div class="method">
-<p>The Forest Service's 2026 summary documents public input collected for Mendocino National Forest planning in 2023–2024. It provides direct forest-related community context, but it is a summary of participant perceptions and priorities—not a log of verified crimes or a measure of visitor encounter probability.</p>
-<p><a href="https://research.fs.usda.gov/treesearch/80846" target="_blank" rel="noopener">Read the Forest Service summary of public input</a>.</p>
-</div>
-<h2>How to read these labels</h2>
+<main><div class="eyebrow">California statewide • All 58 counties</div>
+<h1>California fire advisory</h1>
+<p class="lead">A county-by-county fire information dashboard combining active National Weather Service fire-weather alerts with official CAL FIRE and State Fire Marshal resources. It is designed to help visitors check conditions before traveling to public land—not to predict whether a specific parcel will burn.</p>
+<div class="notice"><b>Important:</b> A county with no active alert listed here is not necessarily safe from fire. Alerts are issued for defined forecast zones and may not align perfectly with county boundaries. This page does not replace evacuation orders, local fire authority instructions, road closures, Forest Service alerts, or real-time incident updates. In an emergency, call 911 and follow local officials.</div>
+<div class="toolbar"><input id="countySearch" type="search" placeholder="Find a California county…" aria-label="Find a California county"><button id="refresh" type="button">Refresh fire-weather alerts</button><span id="updated" class="meta" aria-live="polite">Loading current NWS alerts…</span></div>
+<div id="summary" class="meta" aria-live="polite">Loading county information…</div>
+<div id="countyGrid" class="grid"></div>
+<h2>How to read this page</h2>
 <div class="method"><ul>
-<li><b>Moderate evidence advisory:</b> recent county-level EPIC operations are documented. This is a prompt to review official local information and use ordinary backcountry precautions, not a finding that the forest portion of the county is dangerous.</li>
-<li><b>Low:</b> not assigned in the current statewide evidence screen. Missing county or forest-level reporting cannot establish low risk.</li>
-<li><b>High:</b> not assigned under the current statewide evidence standard. The reviewed sources do not establish a current, geographically relevant pattern sufficient for a high label.</li>
-<li><b>No level assigned:</b> evidence is incomplete or not comparable. It must not be interpreted as “safe,” “zero incidents,” or “no illegal activity.”</li>
-</ul><p class="small">The statewide advisory uses a conservative evidence trigger, not a weighted crime-risk model. Homicide counts are displayed as context only and do not determine the EPIC evidence label. No numerical risk score or county ranking is calculated.</p></div>
-<h2>Sources and limitations</h2>
-<div class="method">
-<ul>
-<li><a href="https://oag.ca.gov/news/press-releases/attorney-general-bonta-together-local-state-and-federal-law-enforcement-0" target="_blank" rel="noopener">California DOJ — 2025 EPIC results</a>: county-level eradication sites, plants, and reconnaissance-only counties across 34 counties.</li>
-<li><a href="https://oag.ca.gov/node/593682" target="_blank" rel="noopener">California DOJ — 2024 EPIC results</a>: prior-year county-level enforcement totals.</li>
-<li><a href="https://data-openjustice.doj.ca.gov/sites/default/files/2026-07/Homicide%20In%20CA%202025f.pdf" target="_blank" rel="noopener">California DOJ — Homicide in California 2025, Table 14</a>: countywide counts. DOJ notes rates are not computed for counties with populations below 100,000.</li>
-<li><a href="https://openjustice.doj.ca.gov/exploration/visualization/county-map" target="_blank" rel="noopener">California DOJ OpenJustice county map</a>: broader crime indicators; further extraction and comparability review are still needed before using them to change advisory levels.</li>
-</ul>
-<p class="small">Data review date: December 14, 2026. EPIC results reflect enforcement activity during the 2025 season, not real-time conditions. Homicide counts are from California DOJ, Homicide in California 2025, Table 14. County statistics cover the entire county and do not establish conditions on any specific public land. This statewide table is the single advisory system; the Mendocino National Forest public-input source is supplemental context only.</p>
-</div>
-<p><a href="index.html">← Return to the California land map</a> · <a href="sources.html">Full source register and methodology</a></p>
-</main>
-<footer>California Land Identification Tool · Statewide county advisory · Always check current Forest Service alerts, closures, and local law-enforcement notices before travel.</footer>
-</body></html>
+<li><b>Active fire-weather alert:</b> an active NWS Fire Weather Watch, Red Flag Warning, or Fire Weather Warning whose published area description names the county. Read the alert itself for exact timing and affected zones.</li>
+<li><b>No matching alert in the feed:</b> no qualifying active NWS alert was matched to that county at the time of refresh. This is not a low-danger rating or an all-clear.</li>
+<li><b>Long-term fire hazard:</b> the State Fire Marshal’s Fire Hazard Severity Zones classify mapped areas as Moderate, High, or Very High. They describe physical hazard over a 30–50-year horizon, not current weather or immediate fire activity.</li>
+<li><b>Current incidents and evacuation information:</b> check CAL FIRE’s incident page and the relevant county or local fire authority. CAL FIRE notes that incident information may be delayed and is not an up-to-the-minute evacuation source.</li>
+<li><b>Burning:</b> CAL FIRE’s burn-status page applies to its administrative units and does not replace local air-district permissive-burn-day requirements or local fire restrictions.</li>
+</ul></div>
+<h2>Official statewide sources</h2>
+<div class="method sources"><ul>
+<li><a href="https://api.weather.gov/alerts/active?area=CA" target="_blank" rel="noopener">National Weather Service — active California alerts (live feed)</a></li>
+<li><a href="https://www.weather.gov/documentation/services-web-api" target="_blank" rel="noopener">NWS API documentation</a></li>
+<li><a href="https://www.fire.ca.gov/incidents/" target="_blank" rel="noopener">CAL FIRE — current incidents, evacuation map layers, and seasonal outlook</a></li>
+<li><a href="https://osfm.fire.ca.gov/osfm/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones" target="_blank" rel="noopener">California Office of the State Fire Marshal — Fire Hazard Severity Zones and county map resources</a></li>
+<li><a href="https://burnpermit.fire.ca.gov/current-burn-status/" target="_blank" rel="noopener">CAL FIRE — current residential burn status</a></li>
+<li><a href="https://www.readyforwildfire.org/" target="_blank" rel="noopener">CAL FIRE Ready for Wildfire — preparedness and defensible space</a></li>
+<li><a href="https://www.fs.usda.gov/visit/know-before-you-go" target="_blank" rel="noopener">USDA Forest Service — visitor safety and trip planning</a></li>
+</ul><p class="small">The live alert panel is sourced from the NWS API. CAL FIRE incidents, evacuation information, burn status, and local restrictions are linked to their official pages rather than inferred from countywide statistics.</p></div>
+<a href="index.html">← Back to the California land map</a></main>
+<footer>California Land Identification Tool · Fire information prototype · Always verify current conditions with the responsible agency.</footer>
+<script>
+const counties=["Alameda","Alpine","Amador","Butte","Calaveras","Colusa","Contra Costa","Del Norte","El Dorado","Fresno","Glenn","Humboldt","Imperial","Inyo","Kern","Kings","Lake","Lassen","Los Angeles","Madera","Marin","Mariposa","Mendocino","Merced","Modoc","Mono","Monterey","Napa","Nevada","Orange","Placer","Plumas","Riverside","Sacramento","San Benito","San Bernardino","San Diego","San Francisco","San Joaquin","San Luis Obispo","San Mateo","Santa Barbara","Santa Clara","Santa Cruz","Shasta","Sierra","Siskiyou","Solano","Sonoma","Stanislaus","Sutter","Tehama","Trinity","Tulare","Tuolumne","Ventura","Yolo","Yuba"];
+const grid=document.getElementById('countyGrid');
+const updated=document.getElementById('updated');
+const summary=document.getElementById('summary');
+const search=document.getElementById('countySearch');
+let alertsByCounty=new Map();
+function norm(s){return String(s||'').toLowerCase().replace(/ county/g,'').replace(/[^a-z]/g,'');}
+function render(){
+ const q=norm(search.value);
+ const shown=counties.filter(c=>norm(c).includes(q));
+ grid.innerHTML=shown.map(county=>{
+  const matches=alertsByCounty.get(county)||[];
+  const alertHtml=matches.length?matches.map(a=>'<p><b>'+escapeHtml(a.event)+'</b>'+ (a.headline?': '+escapeHtml(a.headline):'')+'</p>').join(''):'<p>No matching active NWS fire-weather alert in the current feed. This is not an all-clear.</p>';
+  return '<article class="county"><h3>'+escapeHtml(county)+' County</h3><span class="status '+(matches.length?'alert':'')+'">'+(matches.length?'ACTIVE FIRE-WEATHER ALERT':'NO MATCHING NWS ALERT')+'</span>'+alertHtml+'<div class="links"><a href="https://www.fire.ca.gov/incidents/" target="_blank" rel="noopener">CAL FIRE incidents ↗</a><a href="https://osfm.fire.ca.gov/osfm/what-we-do/community-wildfire-preparedness-and-mitigation/fire-hazard-severity-zones" target="_blank" rel="noopener">Hazard zones ↗</a></div></article>';
+ }).join('');
+ summary.textContent='Showing '+shown.length+' of 58 counties · '+[...alertsByCounty.values()].reduce((n,a)=>n+a.length,0)+' county-alert matches in the current NWS feed.';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+async function loadAlerts(){
+ updated.textContent='Refreshing NWS alerts…';
+ const button=document.getElementById('refresh');button.disabled=true;
+ try{
+  const response=await fetch('https://api.weather.gov/alerts/active?area=CA',{headers:{Accept:'application/geo+json'}});
+  if(!response.ok)throw new Error('NWS returned HTTP '+response.status);
+  const data=await response.json();
+  const map=new Map(counties.map(c=>[c,[]]));
+  const relevant=(data.features||[]).filter(f=>['Fire Weather Watch','Red Flag Warning','Fire Weather Warning'].includes(f.properties?.event));
+  relevant.forEach(f=>{
+   const p=f.properties||{};
+   const area=String(p.areaDesc||'');
+   counties.forEach(county=>{
+    const re=new RegExp('(^|[,;]\\s*)'+county.replace(/[.*+?^$\\{}()|[\\]\\\\]/g,'\\$&')+' County(?=,|;|$)','i');
+    if(re.test(area))map.get(county).push({event:p.event,headline:p.headline||''});
+   });
+  });
+  alertsByCounty=map;
+  const now=new Date();updated.textContent='NWS feed refreshed '+now.toLocaleString()+' · '+relevant.length+' active fire-weather alert(s) statewide';
+  render();
+ }catch(error){
+  updated.textContent='NWS live feed unavailable: '+error.message+'. Use the official alert link below.';
+  summary.textContent='Live alert data could not be loaded. County cards are not a status determination.';
+  render();
+ }finally{button.disabled=false;}
+}
+search.addEventListener('input',render);
+document.getElementById('refresh').addEventListener('click',loadAlerts);
+render();loadAlerts();
+</script></body></html>
