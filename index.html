@@ -72,6 +72,7 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
   'US National Park Service':'#c79bdf','Other Federal Lands':'#a92a34'
  };
  const ownership=L.esri.featureLayer({
+  bubblingMouseEvents:false,
   url:'https://jujyio9tsa7ehvfz.svcs1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/Public_Land_Ownership_view/FeatureServer/0',
   fields:['OBJECTID','Own_Level','Own_Agency','Own_Group'],
   simplifyFactor:0.5,precision:5,
@@ -96,6 +97,20 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
   L.popup().setLatLng(e.latlng).setContent(popup).openOn(map);
  });
  ownership.addTo(map);
+ map.on('click',function(e){
+  detailTitle.textContent='No mapped public-land record';
+  detailIntro.textContent='The clicked location has no matching polygon in the CAL FIRE public ownership layer.';
+  ownerInfo.textContent='Private ownership is possible, but it is not confirmed by this map. The CAL FIRE dataset does not include privately owned parcels and may also have coverage gaps.';
+  accessInfo.textContent='Treat this location as having unverified access. Do not enter unless you have confirmed legal public access or obtained permission from the landowner.';
+  huntingInfo.textContent='Do not assume hunting is allowed. On private land, obtain the landowner’s permission and verify applicable California hunting licenses, seasons, methods, and local restrictions.';
+  fishingInfo.textContent='Do not assume fishing access is allowed from this land. Obtain permission where required and verify the rules for the specific waterbody.';
+  campingInfo.textContent='Do not camp on land that may be privately owned without the owner’s permission. Confirm the parcel owner and any applicable restrictions first.';
+  vehicleInfo.textContent='Do not drive onto this location unless you have confirmed a public road, recorded legal access, or permission from the owner.';
+  document.getElementById('liveStatus').textContent='No public ownership polygon was selected. The live recreation and route checks have not established ownership or permission here.';
+  document.getElementById('liveResults').innerHTML='';
+  document.getElementById('liveChecked').textContent='';
+  L.popup().setLatLng(e.latlng).setContent('<b>No public-land record found here</b><br>This may be private land, but the map cannot confirm that. Check county parcel records or contact the landowner before entering.').openOn(map);
+ });
  L.control.layers(null,{'Public land ownership (CAL FIRE)':ownership},{collapsed:false}).addTo(map);
  L.control.scale({imperial:true,metric:true}).addTo(map);
 
