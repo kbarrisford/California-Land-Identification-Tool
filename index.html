@@ -158,8 +158,17 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
    :isDOD||isTribal||isLocal||isTrust
    ?'Use a vehicle only on roads or trails that the owner has expressly opened to the public. Do not bypass gates or barriers.'
    :'Vehicle access is not established by this ownership record. Use only a public road or route expressly opened by the land manager.';
-  const popup='<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+escapeHtml(p.Own_Agency||'Agency not listed')+'<br><small>County: locating…</small>';
-  const marker=L.popup().setLatLng(e.latlng).setContent(popup).openOn(map);
+  const marker=L.popup().setLatLng(e.latlng).setContent('').openOn(map);
+  let countyText='locating…';
+  let fireAlertHtml='';
+  const renderParcelPopup=()=>{
+   if(map.hasLayer(marker)&&marker.isOpen()) marker.setContent(
+    '<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+
+    escapeHtml(p.Own_Agency||'Agency not listed')+'<br>'+
+    '<small>County: '+escapeHtml(countyText)+'</small>'+fireAlertHtml
+   );
+  };
+  renderParcelPopup();
   const countyParams=new URLSearchParams({
    where:'1=1',
    geometry:JSON.stringify({x:e.latlng.lng,y:e.latlng.lat,spatialReference:{wkid:4326}}),
@@ -172,10 +181,29 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
   });
   const countyUrl='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/5/query?'+countyParams.toString();
   fetch(countyUrl).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
-   const county=data?.features?.[0]?.attributes?.NAME;
-   const countyText=county||'unavailable';
-   if(map.hasLayer(marker)&&marker.isOpen()) marker.setContent('<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+escapeHtml(p.Own_Agency||'Agency not listed')+'<br><small>County: '+escapeHtml(countyText)+'</small>');
-  }).catch(()=>{if(map.hasLayer(marker)&&marker.isOpen())marker.setContent('<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+escapeHtml(p.Own_Agency||'Agency not listed')+'<br><small>County: unavailable</small>');});
+   countyText=data?.features?.[0]?.attributes?.NAME||'unavailable';
+   renderParcelPopup();
+  }).catch(()=>{countyText='unavailable';renderParcelPopup();});
+  const pointAlertsUrl='https://api.weather.gov/alerts/active?point='+encodeURIComponent(e.latlng.lat+','+e.latlng.lng);
+  fetch(pointAlertsUrl,{headers:{Accept:'application/geo+json'}}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+   const fireEvents=['Fire Weather Watch','Red Flag Warning','Fire Weather Warning'];
+   const alerts=(data.features||[]).filter(f=>fireEvents.includes(f.properties?.event));
+   if(!alerts.length){fireAlertHtml='';renderParcelPopup();return;}
+   const rank={Minor:1,Moderate:2,Severe:3,Extreme:4};
+   const colors={Minor:'#f2c94c',Moderate:'#f2994a',Severe:'#d64545',Extreme:'#b42318'};
+   alerts.sort((a,b)=>(rank[b.properties?.severity]||0)-(rank[a.properties?.severity]||0));
+   const alert=alerts[0].properties;
+   const severity=alert.severity||'Unknown';
+   const color=colors[severity]||'#8b5cf6';
+   const label=severity==='Minor'?'Low':severity==='Moderate'?'Medium':(severity==='Severe'||severity==='Extreme')?'High':'Unrated';
+   const alertUrl=alert.uri||alert['@id'];
+   if(alertUrl){
+    fireAlertHtml='<br><a href="'+escapeHtml(alertUrl)+'" target="_blank" rel="noopener" title="Open official National Weather Service fire-weather alert" style="display:inline-flex;align-items:center;gap:5px;margin-top:4px;color:'+color+';font-weight:700;text-decoration:none"><span aria-hidden="true" style="font-size:17px;line-height:1">▲</span><small>'+label+' fire-weather alert — '+escapeHtml(alert.event)+'</small></a>';
+   }else{
+    fireAlertHtml='<br><span style="display:inline-flex;align-items:center;gap:5px;margin-top:4px;color:'+color+';font-weight:700"><span aria-hidden="true" style="font-size:17px;line-height:1">▲</span><small>'+label+' fire-weather alert — '+escapeHtml(alert.event)+'</small></span>';
+   }
+   renderParcelPopup();
+  }).catch(()=>{fireAlertHtml='';renderParcelPopup();});
  });
  ownership.addTo(map);
  map.on('click',function(e){
