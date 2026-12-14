@@ -170,7 +170,7 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
    returnGeometry:'false',
    f:'json'
   });
-  const countyUrl='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/1/query?'+countyParams.toString();
+  const countyUrl='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/State_County/MapServer/5/query?'+countyParams.toString();
   fetch(countyUrl).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
    const county=data?.features?.[0]?.attributes?.NAME;
    const countyText=county||'unavailable';
