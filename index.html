@@ -188,7 +188,10 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
   fetch(pointAlertsUrl,{headers:{Accept:'application/geo+json'}}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
    const fireEvents=['Fire Weather Watch','Red Flag Warning','Fire Weather Warning'];
    const alerts=(data.features||[]).filter(f=>fireEvents.includes(f.properties?.event));
-   if(!alerts.length){fireAlertHtml='';renderParcelPopup();return;}
+   if(!alerts.length){
+    fireAlertHtml='<br><a href="https://api.weather.gov/alerts/active?point='+encodeURIComponent(e.latlng.lat+','+e.latlng.lng)+'" target="_blank" rel="noopener" title="Check current National Weather Service alerts for this location" style="display:inline-flex;align-items:center;gap:5px;margin-top:4px;color:#237a45;font-weight:700;text-decoration:none"><span aria-hidden="true" style="font-size:17px;line-height:1">✓</span><small>No current NWS fire-weather warning</small></a>';
+    renderParcelPopup();return;
+   }
    const rank={Minor:1,Moderate:2,Severe:3,Extreme:4};
    const colors={Minor:'#f2c94c',Moderate:'#f2994a',Severe:'#d64545',Extreme:'#b42318'};
    alerts.sort((a,b)=>(rank[b.properties?.severity]||0)-(rank[a.properties?.severity]||0));
