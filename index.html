@@ -158,8 +158,14 @@ footer{max-width:1500px;margin:auto;padding:0 22px 24px;color:#7b867f;font-size:
    :isDOD||isTribal||isLocal||isTrust
    ?'Use a vehicle only on roads or trails that the owner has expressly opened to the public. Do not bypass gates or barriers.'
    :'Vehicle access is not established by this ownership record. Use only a public road or route expressly opened by the land manager.';
-  const popup='<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+escapeHtml(p.Own_Agency||'Agency not listed')+'<br><small>Ownership information only — access and activity permissions require separate verification.</small>';
-  L.popup().setLatLng(e.latlng).setContent(popup).openOn(map);
+  const popup='<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+escapeHtml(p.Own_Agency||'Agency not listed')+'<br><small>County: locating…</small>';
+  const marker=L.popup().setLatLng(e.latlng).setContent(popup).openOn(map);
+  const countyUrl='https://geocoding.geo.census.gov/geocoder/geographies/coordinates?x='+encodeURIComponent(e.latlng.lng)+'&y='+encodeURIComponent(e.latlng.lat)+'&benchmark=Public_AR_Current&vintage=Current_Current&format=json';
+  fetch(countyUrl).then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+   const county=data?.result?.geographies?.Counties?.[0]?.NAME;
+   const countyText=county||'unavailable';
+   if(map.hasLayer(marker)&&marker.isOpen()) marker.setContent('<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+escapeHtml(p.Own_Agency||'Agency not listed')+'<br><small>County: '+escapeHtml(countyText)+'</small>');
+  }).catch(()=>{if(map.hasLayer(marker)&&marker.isOpen())marker.setContent('<b>'+escapeHtml(p.Own_Group||'Public land')+'</b><br>'+escapeHtml(p.Own_Agency||'Agency not listed')+'<br><small>County: unavailable</small>');});
  });
  ownership.addTo(map);
  map.on('click',function(e){
